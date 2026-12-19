@@ -1,0 +1,1 @@
+Login background image generated for local app branding. Stored locally under public/images for development and production builds.

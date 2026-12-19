@@ -1,0 +1,42 @@
+{
+  "name": "shop-management-backend",
+  "version": "1.0.0",
+  "description": "Supermarket Management System API",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed:admin": "node scripts/seedAdmin.js",
+    "test:health": "node scripts/check-health.js",
+    "test:phase2": "node scripts/test-phase2.js",
+    "test:phase3": "node scripts/test-phase3.js",
+    "test:phase4": "node scripts/test-phase4.js",
+    "test:phase5": "node scripts/test-phase5.js",
+    "test:phase6": "node scripts/test-phase6.js",
+    "test:phase7": "node scripts/test-phase7.js",
+    "test:phase8": "node scripts/test-phase8.js",
+    "test:credit": "node scripts/test-credit.js",
+    "test:deletion": "node scripts/test-deletion.js",
+    "test:reset": "node scripts/test-reset.js",
+    "test:logout": "node scripts/test-logout.js"
+  },
+  "keywords": [
+    "supermarket",
+    "pos",
+    "mysql",
+    "express"
+  ],
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^8.7.1",
+    "jsonwebtoken": "^9.0.3",
+    "mysql2": "^3.26.5",
+    "sequelize": "^6.37.8"
+  }
+}

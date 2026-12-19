@@ -1,0 +1,846 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-50: #f0fdf4;
+  --color-brand-100: #dcfce7;
+  --color-brand-500: #22c55e;
+  --color-brand-600: #16a34a;
+  --color-brand-700: #15803d;
+  --color-brand-800: #166534;
+  --color-surface: #1b242b;
+  --color-ink: #f8fafc;
+  --color-gold: #f59e0b;
+  --color-dash-bg: #1b242b;
+  --color-dash-sidebar: #202a32;
+  --color-dash-card: #28343d;
+  --color-dash-border: #37434c;
+  --color-dash-muted: #a3afb8;
+  --font-sans: "Segoe UI", "Noto Sans", "Tahoma", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Theme tokens — dark values match the current dashboard exactly */
+:root,
+[data-theme='dark'] {
+  --app-bg: #1b242b;
+  --app-sidebar: #202a32;
+  --app-header: #202a32;
+  --app-card: #28343d;
+  --app-input: #1b242b;
+  --app-border: #37434c;
+  --app-border-strong: #4a5963;
+  --app-text: #f8fafc;
+  --app-muted: #a3afb8;
+  --app-primary: #22c55e;
+  --app-primary-hover: #16a34a;
+  --app-primary-soft: rgba(34, 197, 94, 0.15);
+  --app-primary-fg: #1b242b;
+  --app-warning: #f59e0b;
+  --app-warning-soft: rgba(245, 158, 11, 0.12);
+  --app-danger: #ef4444;
+  --app-danger-soft: rgba(239, 68, 68, 0.12);
+  --app-nav-active-bg: rgba(34, 197, 94, 0.15);
+  --app-nav-active-text: #22c55e;
+  --app-nav-hover: #28343d;
+  --app-overlay: rgba(0, 0, 0, 0.6);
+  --app-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  --app-shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.4);
+  --app-tooltip-bg: #111827;
+  --app-tooltip-fg: #ffffff;
+  --app-skeleton: #37434c;
+  --app-focus-ring: rgba(34, 197, 94, 0.3);
+  --app-role: #f59e0b;
+  --app-surface-contrast: #ffffff;
+  --app-surface-contrast-text: #0f172a;
+  --app-surface-contrast-muted: #64748b;
+  --app-surface-contrast-border: #e2e8f0;
+}
+
+[data-theme='light'] {
+  --app-bg: #f4f7f6;
+  --app-sidebar: #ffffff;
+  --app-header: #ffffff;
+  --app-card: #ffffff;
+  --app-input: #ffffff;
+  --app-border: #e2e8f0;
+  --app-border-strong: #cbd5e1;
+  --app-text: #172b24;
+  --app-muted: #64748b;
+  --app-primary: #15803d;
+  --app-primary-hover: #166534;
+  --app-primary-soft: #dcfce7;
+  --app-primary-fg: #ffffff;
+  --app-warning: #d97706;
+  --app-warning-soft: #fffbeb;
+  --app-danger: #dc2626;
+  --app-danger-soft: #fff1f2;
+  --app-nav-active-bg: #dcfce7;
+  --app-nav-active-text: #15803d;
+  --app-nav-hover: #f1f5f4;
+  --app-overlay: rgba(15, 23, 42, 0.4);
+  --app-shadow: 0 1px 2px rgba(15, 23, 42, 0.04),
+    0 8px 24px rgba(15, 23, 42, 0.06);
+  --app-shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.12);
+  --app-tooltip-bg: #172b24;
+  --app-tooltip-fg: #ffffff;
+  --app-skeleton: #e2e8f0;
+  --app-focus-ring: rgba(21, 128, 61, 0.25);
+  --app-role: #b45309;
+  --app-surface-contrast: #ffffff;
+  --app-surface-contrast-text: #172b24;
+  --app-surface-contrast-muted: #64748b;
+  --app-surface-contrast-border: #e2e8f0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--app-text);
+  background: var(--app-bg);
+}
+
+/*
+ * Most forms sit on white cards. The page theme is dark, and Chrome then
+ * paints input text nearly white — invisible until the text is selected.
+ * Light fields are the default. Dark fields opt back in when their class
+ * uses the theme text/background tokens.
+ */
+input:where(
+    :not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='hidden'])
+  ),
+textarea,
+select {
+  color: #0f172a;
+  -webkit-text-fill-color: #0f172a;
+  background-color: #ffffff;
+  caret-color: #0f172a;
+  color-scheme: light;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #64748b;
+  -webkit-text-fill-color: #64748b;
+  opacity: 1;
+}
+
+select option {
+  color: #0f172a;
+  background-color: #ffffff;
+}
+
+input:disabled,
+textarea:disabled,
+select:disabled {
+  color: #64748b;
+  -webkit-text-fill-color: #64748b;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-text-fill-color: #0f172a;
+  caret-color: #0f172a;
+  box-shadow: 0 0 0 1000px #ffffff inset;
+  transition: background-color 99999s ease-out 0s;
+}
+
+:is(input, textarea, select)[class*='--app-text'] {
+  color: var(--app-text);
+  -webkit-text-fill-color: var(--app-text);
+  caret-color: var(--app-text);
+  color-scheme: dark;
+}
+
+:is(input, textarea, select)[class*='--app-input'] {
+  background-color: var(--app-input);
+}
+
+:is(input, textarea, select)[class*='--app-bg)'] {
+  background-color: var(--app-bg);
+}
+
+:is(input, textarea, select)[class*='--app-card)'] {
+  background-color: var(--app-card);
+}
+
+:is(input, textarea)[class*='--app-text']::placeholder {
+  color: var(--app-muted);
+  -webkit-text-fill-color: var(--app-muted);
+}
+
+:is(input, textarea, select)[class*='--app-text']:-webkit-autofill,
+:is(input, textarea, select)[class*='--app-text']:-webkit-autofill:hover,
+:is(input, textarea, select)[class*='--app-text']:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--app-text);
+  caret-color: var(--app-text);
+  box-shadow: 0 0 0 1000px var(--app-input) inset;
+}
+
+/*
+ * Older pages still use white cards and slate text. In dark mode those
+ * utilities follow the same panel, field, and text colors as the dashboard.
+ * The login card (.auth-surface) keeps its cream background and dark type.
+ */
+[data-theme='dark'] .bg-white {
+  background-color: var(--app-card);
+}
+
+[data-theme='dark'] .bg-slate-50,
+[data-theme='dark'] .bg-slate-100,
+[data-theme='dark'] .disabled\:bg-slate-100:disabled {
+  background-color: var(--app-bg);
+}
+
+[data-theme='dark'] .hover\:bg-white:hover,
+[data-theme='dark'] .hover\:bg-slate-50:hover,
+[data-theme='dark'] .hover\:bg-slate-100:hover {
+  background-color: var(--app-nav-hover);
+}
+
+[data-theme='dark'] .text-slate-900,
+[data-theme='dark'] .text-slate-800 {
+  color: var(--app-text);
+}
+
+[data-theme='dark'] .text-slate-700,
+[data-theme='dark'] .text-slate-600,
+[data-theme='dark'] .text-slate-500,
+[data-theme='dark'] .text-slate-400,
+[data-theme='dark'] .disabled\:text-slate-500:disabled {
+  color: var(--app-muted);
+}
+
+[data-theme='dark'] .border-slate-100,
+[data-theme='dark'] .border-slate-200,
+[data-theme='dark'] .border-slate-200\/80,
+[data-theme='dark'] .border-slate-300 {
+  border-color: var(--app-border);
+}
+
+[data-theme='dark'] .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+[data-theme='dark'] .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--app-border);
+}
+
+[data-theme='dark']
+  input:where(
+    :not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='hidden'])
+  ),
+[data-theme='dark'] textarea,
+[data-theme='dark'] select {
+  background-color: var(--app-input);
+  color: var(--app-text);
+  -webkit-text-fill-color: var(--app-text);
+  caret-color: var(--app-text);
+  color-scheme: dark;
+  border-color: var(--app-border);
+}
+
+[data-theme='dark'] input::placeholder,
+[data-theme='dark'] textarea::placeholder {
+  color: var(--app-muted);
+  -webkit-text-fill-color: var(--app-muted);
+}
+
+[data-theme='dark'] input:-webkit-autofill,
+[data-theme='dark'] input:-webkit-autofill:hover,
+[data-theme='dark'] input:-webkit-autofill:focus,
+[data-theme='dark'] textarea:-webkit-autofill,
+[data-theme='dark'] select:-webkit-autofill {
+  -webkit-text-fill-color: var(--app-text);
+  caret-color: var(--app-text);
+  box-shadow: 0 0 0 1000px var(--app-input) inset;
+}
+
+[data-theme='dark'] .auth-surface .bg-white {
+  background-color: #ffffff;
+}
+
+[data-theme='dark'] .auth-surface .text-slate-900 {
+  color: #0f172a;
+}
+
+[data-theme='dark'] .auth-surface .text-slate-700,
+[data-theme='dark'] .auth-surface .text-slate-600,
+[data-theme='dark'] .auth-surface .text-slate-500 {
+  color: #475569;
+}
+
+[data-theme='dark'] .auth-surface .text-slate-400 {
+  color: #94a3b8;
+}
+
+[data-theme='dark'] .auth-surface .border-slate-300 {
+  border-color: #cbd5e1;
+}
+
+[data-theme='dark'] .auth-surface input,
+[data-theme='dark'] .auth-surface textarea,
+[data-theme='dark'] .auth-surface select {
+  background-color: #ffffff;
+  color: #0f172a;
+  -webkit-text-fill-color: #0f172a;
+  caret-color: #0f172a;
+  color-scheme: light;
+  border-color: #cbd5e1;
+}
+
+[data-theme='dark'] .auth-surface input::placeholder,
+[data-theme='dark'] .auth-surface textarea::placeholder {
+  color: #94a3b8;
+  -webkit-text-fill-color: #94a3b8;
+}
+
+@media print {
+  .bg-white,
+  .bg-slate-50,
+  .bg-slate-100 {
+    background-color: #ffffff !important;
+  }
+
+  .text-slate-900,
+  .text-slate-800,
+  .text-slate-700,
+  .text-slate-600,
+  .text-slate-500,
+  .text-slate-400 {
+    color: #0f172a !important;
+  }
+
+  .border-slate-100,
+  .border-slate-200,
+  .border-slate-300 {
+    border-color: #e2e8f0 !important;
+  }
+}
+
+/* ---------- Global tooltip system ---------- */
+.app-tooltip {
+  position: fixed;
+  z-index: 9999;
+  max-width: min(240px, calc(100vw - 16px));
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: var(--app-tooltip-bg);
+  color: var(--app-tooltip-fg);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  box-shadow: var(--app-shadow-lg);
+  pointer-events: none;
+  animation: app-tooltip-in 140ms ease-out;
+  word-break: break-word;
+}
+
+.app-tooltip::after {
+  content: '';
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: var(--app-tooltip-bg);
+  transform: rotate(45deg);
+}
+
+.app-tooltip--top::after {
+  left: 50%;
+  bottom: -4px;
+  margin-left: -4px;
+}
+
+.app-tooltip--bottom::after {
+  left: 50%;
+  top: -4px;
+  margin-left: -4px;
+}
+
+.app-tooltip--left::after {
+  top: 50%;
+  right: -4px;
+  margin-top: -4px;
+}
+
+.app-tooltip--right::after {
+  top: 50%;
+  left: -4px;
+  margin-top: -4px;
+}
+
+@keyframes app-tooltip-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  /* Touch devices: rely on aria-label / visible text instead of hover tips */
+  .app-tooltip {
+    display: none !important;
+  }
+}
+
+/* ---------- Modern smart scrollbars (hover-reveal, thin pill) ---------- */
+:root {
+  --scroll-size: 8px;
+  --scroll-thumb: rgba(100, 116, 139, 0.35);
+  --scroll-thumb-hover: rgba(34, 197, 94, 0.75);
+  --scroll-thumb-active: rgba(34, 197, 94, 0.95);
+  --scroll-thumb-dark: rgba(163, 175, 184, 0.22);
+  --scroll-thumb-dark-hover: rgba(34, 197, 94, 0.55);
+  --scroll-thumb-dark-active: rgba(34, 197, 94, 0.85);
+}
+
+/* Page / root scrollbar — slightly wider, always subtle */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb-dark) transparent;
+}
+
+html::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+html::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    180deg,
+    rgba(34, 197, 94, 0.35),
+    rgba(163, 175, 184, 0.35)
+  );
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+html::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(
+    180deg,
+    rgba(34, 197, 94, 0.7),
+    rgba(34, 197, 94, 0.45)
+  );
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+html::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Nested scroll areas — thin, hidden until hover (Discord / VS Code style) */
+*:not(html):not(body) {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+*:not(html):not(body):hover,
+*:not(html):not(body):focus-within {
+  scrollbar-color: var(--scroll-thumb) transparent;
+}
+
+*:not(html):not(body)::-webkit-scrollbar {
+  width: var(--scroll-size);
+  height: var(--scroll-size);
+}
+
+*:not(html):not(body)::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 4px 0;
+}
+
+*:not(html):not(body)::-webkit-scrollbar-thumb {
+  background-color: transparent;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+  transition: background-color 160ms ease;
+}
+
+*:not(html):not(body):hover::-webkit-scrollbar-thumb,
+*:not(html):not(body):focus-within::-webkit-scrollbar-thumb {
+  background-color: var(--scroll-thumb);
+}
+
+*:not(html):not(body)::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scroll-thumb-hover);
+}
+
+*:not(html):not(body)::-webkit-scrollbar-thumb:active {
+  background-color: var(--scroll-thumb-active);
+}
+
+*:not(html):not(body)::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Explicit light-panel utility (tables, white cards) */
+.app-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  scrollbar-gutter: stable;
+}
+
+.app-scroll:hover,
+.app-scroll:focus-within {
+  scrollbar-color: var(--scroll-thumb) transparent;
+}
+
+.app-scroll::-webkit-scrollbar {
+  width: var(--scroll-size);
+  height: var(--scroll-size);
+}
+
+.app-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.app-scroll::-webkit-scrollbar-thumb {
+  background-color: transparent;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+.app-scroll:hover::-webkit-scrollbar-thumb,
+.app-scroll:focus-within::-webkit-scrollbar-thumb {
+  background-color: var(--scroll-thumb);
+}
+
+.app-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scroll-thumb-hover);
+}
+
+/* Dark panels / sidebar — emerald-tinted hover reveal */
+.app-scroll-dark,
+.sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.app-scroll-dark:hover,
+.app-scroll-dark:focus-within,
+.sidebar-scroll:hover,
+.sidebar-scroll:focus-within {
+  scrollbar-color: var(--scroll-thumb-dark-hover) transparent;
+}
+
+.app-scroll-dark::-webkit-scrollbar,
+.sidebar-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.app-scroll-dark::-webkit-scrollbar-track,
+.sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.app-scroll-dark::-webkit-scrollbar-thumb,
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background-color: transparent;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background-clip: content-box;
+}
+
+.app-scroll-dark:hover::-webkit-scrollbar-thumb,
+.app-scroll-dark:focus-within::-webkit-scrollbar-thumb,
+.sidebar-scroll:hover::-webkit-scrollbar-thumb,
+.sidebar-scroll:focus-within::-webkit-scrollbar-thumb {
+  background-color: var(--scroll-thumb-dark);
+}
+
+.app-scroll-dark::-webkit-scrollbar-thumb:hover,
+.sidebar-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scroll-thumb-dark-hover);
+}
+
+.app-scroll-dark::-webkit-scrollbar-thumb:active,
+.sidebar-scroll::-webkit-scrollbar-thumb:active {
+  background-color: var(--scroll-thumb-dark-active);
+}
+
+@media (hover: none) and (pointer: coarse) {
+  /* Touch: keep a faint always-visible thumb so scroll affordance remains */
+  *:not(html):not(body) {
+    scrollbar-color: var(--scroll-thumb) transparent;
+  }
+
+  *:not(html):not(body)::-webkit-scrollbar-thumb,
+  .app-scroll::-webkit-scrollbar-thumb,
+  .app-scroll-dark::-webkit-scrollbar-thumb,
+  .sidebar-scroll::-webkit-scrollbar-thumb {
+    background-color: var(--scroll-thumb);
+  }
+
+  .app-scroll-dark::-webkit-scrollbar-thumb,
+  .sidebar-scroll::-webkit-scrollbar-thumb {
+    background-color: var(--scroll-thumb-dark);
+  }
+}
+
+/* ---------- 80mm thermal receipt (screen preview) ---------- */
+.thermal-receipt {
+  width: 76mm;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 3mm 2mm;
+  background: #ffffff;
+  color: #000000;
+  font-family: "Courier New", Courier, ui-monospace, monospace;
+  font-size: 11px;
+  line-height: 1.35;
+  border: 1px dashed #cbd5e1;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+.thermal-header {
+  text-align: center;
+}
+
+.thermal-logo {
+  display: block;
+  width: 42px;
+  height: 42px;
+  margin: 0 auto 4px;
+  object-fit: contain;
+}
+
+.thermal-store-name {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #000;
+}
+
+.thermal-store-meta {
+  margin: 2px 0 0;
+  font-size: 10px;
+  color: #000;
+  word-break: break-word;
+}
+
+.thermal-title {
+  margin: 8px 0 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.thermal-sep {
+  margin: 8px 0;
+  border: 0;
+  border-top: 1px dashed #000;
+}
+
+.thermal-meta,
+.thermal-summary {
+  width: 100%;
+}
+
+.thermal-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 2px 0;
+}
+
+.thermal-row > span:first-child {
+  flex: 0 1 auto;
+  color: #000;
+}
+
+.thermal-row > span:last-child {
+  flex: 1 1 auto;
+  text-align: right;
+  word-break: break-word;
+}
+
+.thermal-strong,
+.thermal-strong-row {
+  font-weight: 700;
+}
+
+.thermal-grand {
+  margin-top: 6px;
+  padding-top: 4px;
+  border-top: 1px dashed #000;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.thermal-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.thermal-table th,
+.thermal-table td {
+  padding: 3px 0;
+  vertical-align: top;
+  color: #000;
+  font-weight: 400;
+}
+
+.thermal-table thead th {
+  border-bottom: 1px dashed #000;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.thermal-table .col-item {
+  width: 42%;
+  text-align: left;
+  padding-right: 4px;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.thermal-table .col-qty {
+  width: 12%;
+  text-align: right;
+}
+
+.thermal-table .col-price {
+  width: 22%;
+  text-align: right;
+}
+
+.thermal-table .col-total {
+  width: 24%;
+  text-align: right;
+}
+
+.thermal-table .item-name {
+  display: block;
+  font-weight: 600;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.thermal-footer {
+  text-align: center;
+}
+
+.thermal-thanks {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+@media print {
+  body {
+    background: #ffffff;
+  }
+
+  .print\:hidden {
+    display: none !important;
+  }
+
+  .report-print-area {
+    box-shadow: none !important;
+    color: #0f172a !important;
+  }
+
+  .report-print-area section,
+  .report-print-area article {
+    break-inside: avoid;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    border-color: #e2e8f0 !important;
+    color: #0f172a !important;
+  }
+
+  .report-print-area h1,
+  .report-print-area h2,
+  .report-print-area th,
+  .report-print-area td,
+  .report-print-area span,
+  .report-print-area p {
+    color: inherit !important;
+  }
+
+  /* Thermal receipt: hide chrome, keep only the slip */
+  body.receipt-print-page {
+    background: #fff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 80mm !important;
+    color: #000 !important;
+  }
+
+  body.receipt-print-page aside,
+  body.receipt-print-page header,
+  body.receipt-print-page .print\:hidden,
+  body.receipt-print-page .receipt-screen > :not(.thermal-receipt) {
+    display: none !important;
+  }
+
+  body.receipt-print-page .min-h-screen,
+  body.receipt-print-page main {
+    display: block !important;
+    max-width: none !important;
+    width: 80mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    padding-left: 0 !important;
+  }
+
+  body.receipt-print-page .receipt-screen {
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+  }
+
+  body.receipt-print-page .thermal-receipt {
+    width: 74mm;
+    max-width: 74mm;
+    margin: 0 auto;
+    padding: 0;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    color: #000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body.receipt-print-page .thermal-table tr,
+  body.receipt-print-page .thermal-row {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  body.receipt-print-page .thermal-footer {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
