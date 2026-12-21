@@ -9,7 +9,7 @@ module.exports = (sequelize, DataTypes) => {
     'Product',
     {
       id: {
-        type: DataTypes.BIGINT.UNSIGNED,
+        type: DataTypes.BIGINT,
         autoIncrement: true,
         primaryKey: true,
       },
@@ -36,7 +36,7 @@ module.exports = (sequelize, DataTypes) => {
         unique: 'unique_barcode_when_present',
       },
       categoryId: {
-        type: DataTypes.BIGINT.UNSIGNED,
+        type: DataTypes.BIGINT,
         allowNull: true,
         field: 'category_id',
       },

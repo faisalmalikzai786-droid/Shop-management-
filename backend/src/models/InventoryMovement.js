@@ -11,12 +11,12 @@ module.exports = (sequelize, DataTypes) => {
     'InventoryMovement',
     {
       id: {
-        type: DataTypes.BIGINT.UNSIGNED,
+        type: DataTypes.BIGINT,
         autoIncrement: true,
         primaryKey: true,
       },
       productId: {
-        type: DataTypes.BIGINT.UNSIGNED,
+        type: DataTypes.BIGINT,
         allowNull: false,
         field: 'product_id',
       },
@@ -46,12 +46,12 @@ module.exports = (sequelize, DataTypes) => {
         defaultValue: '',
       },
       purchaseId: {
-        type: DataTypes.BIGINT.UNSIGNED,
+        type: DataTypes.BIGINT,
         allowNull: true,
         field: 'purchase_id',
       },
       saleId: {
-        type: DataTypes.BIGINT.UNSIGNED,
+        type: DataTypes.BIGINT,
         allowNull: true,
         field: 'sale_id',
       },
@@ -61,7 +61,7 @@ module.exports = (sequelize, DataTypes) => {
         unique: 'unique_inventory_operation_key',
       },
       performedById: {
-        type: DataTypes.BIGINT.UNSIGNED,
+        type: DataTypes.BIGINT,
         allowNull: false,
         field: 'performed_by_id',
       },

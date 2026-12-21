@@ -93,7 +93,7 @@ const refreshCreditStatuses = async (sales) => {
 
 const buildCustomerSearchFilter = (search) => {
   const term = escapeLike(String(search).trim());
-  const like = { [Op.like]: `%${term}%` };
+  const like = { [Op.iLike]: `%${term}%` };
   return { [Op.or]: [{ fullName: like }, { phone: like }] };
 };
 

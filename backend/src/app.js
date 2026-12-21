@@ -1,3 +1,5 @@
+const path = require('path');
+const fs = require('fs');
 const express = require('express');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
@@ -25,8 +27,12 @@ const { notFound, errorHandler } = require('./middleware/errorHandler');
  */
 const createApp = () => {
   const app = express();
+  app.set('trust proxy', 1);
 
-  const clientOrigin = process.env.CLIENT_ORIGIN || 'http://localhost:5173';
+  const clientOrigin =
+    process.env.CLIENT_ORIGIN ||
+    process.env.RENDER_EXTERNAL_URL ||
+    'http://localhost:5173';
 
   app.use(
     cors({
@@ -38,32 +44,37 @@ const createApp = () => {
   app.use(express.urlencoded({ extended: true }));
   app.use(cookieParser());
 
-  app.get('/', (req, res) => {
-    res.json({
-      success: true,
-      message: 'Supermarket Management System API',
-      phase: 8,
-      health: '/api/health',
-      endpoints: {
+  const frontendDist = path.join(__dirname, '..', '..', 'frontend', 'dist');
+  const hasFrontendBuild = fs.existsSync(frontendDist);
+
+  if (!hasFrontendBuild) {
+    app.get('/', (req, res) => {
+      res.json({
+        success: true,
+        message: 'Supermarket Management System API',
+        phase: 8,
         health: '/api/health',
-        auth: '/api/auth',
-        users: '/api/users',
-        products: '/api/products',
-        categories: '/api/categories',
-        pos: '/api/pos',
-        sales: '/api/sales',
-        customers: '/api/customers',
-        suppliers: '/api/suppliers',
-        purchases: '/api/purchases',
-        inventory: '/api/inventory',
-        dashboard: '/api/dashboard',
-        expenses: '/api/expenses',
-        reports: '/api/reports',
-        settings: '/api/settings',
-        history: '/api/history',
-      },
+        endpoints: {
+          health: '/api/health',
+          auth: '/api/auth',
+          users: '/api/users',
+          products: '/api/products',
+          categories: '/api/categories',
+          pos: '/api/pos',
+          sales: '/api/sales',
+          customers: '/api/customers',
+          suppliers: '/api/suppliers',
+          purchases: '/api/purchases',
+          inventory: '/api/inventory',
+          dashboard: '/api/dashboard',
+          expenses: '/api/expenses',
+          reports: '/api/reports',
+          settings: '/api/settings',
+          history: '/api/history',
+        },
+      });
     });
-  });
+  }
 
   app.use('/api/health', healthRoutes);
   app.use('/api/auth', authRoutes);
@@ -81,6 +92,14 @@ const createApp = () => {
   app.use('/api/reports', reportsRoutes);
   app.use('/api/settings', settingsRoutes);
   app.use('/api/history', historyRoutes);
+
+  if (hasFrontendBuild) {
+    app.use(express.static(frontendDist));
+    app.get('*', (req, res, next) => {
+      if (req.path.startsWith('/api')) return next();
+      res.sendFile(path.join(frontendDist, 'index.html'));
+    });
+  }
 
   app.use(notFound);
   app.use(errorHandler);

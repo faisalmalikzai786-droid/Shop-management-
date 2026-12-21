@@ -3,7 +3,7 @@ module.exports = (sequelize, DataTypes) => {
     'Customer',
     {
       id: {
-        type: DataTypes.BIGINT.UNSIGNED,
+        type: DataTypes.BIGINT,
         autoIncrement: true,
         primaryKey: true,
       },

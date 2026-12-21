@@ -23,7 +23,7 @@ module.exports = (sequelize, DataTypes) => {
     'Sale',
     {
       id: {
-        type: DataTypes.BIGINT.UNSIGNED,
+        type: DataTypes.BIGINT,
         autoIncrement: true,
         primaryKey: true,
       },
@@ -72,7 +72,7 @@ module.exports = (sequelize, DataTypes) => {
         allowNull: true,
       },
       customerId: {
-        type: DataTypes.BIGINT.UNSIGNED,
+        type: DataTypes.BIGINT,
         allowNull: true,
         field: 'customer_id',
       },
@@ -92,7 +92,7 @@ module.exports = (sequelize, DataTypes) => {
         defaultValue: 'completed',
       },
       cashierId: {
-        type: DataTypes.BIGINT.UNSIGNED,
+        type: DataTypes.BIGINT,
         allowNull: false,
         field: 'cashier_id',
       },

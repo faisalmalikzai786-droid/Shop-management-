@@ -3,7 +3,7 @@ module.exports = (sequelize, DataTypes) => {
     'AppMeta',
     {
       id: {
-        type: DataTypes.BIGINT.UNSIGNED,
+        type: DataTypes.BIGINT,
         autoIncrement: true,
         primaryKey: true,
       },
@@ -14,7 +14,7 @@ module.exports = (sequelize, DataTypes) => {
         defaultValue: 'global',
       },
       resetEpoch: {
-        type: DataTypes.INTEGER.UNSIGNED,
+        type: DataTypes.INTEGER,
         allowNull: false,
         defaultValue: 0,
       },
@@ -23,7 +23,7 @@ module.exports = (sequelize, DataTypes) => {
         allowNull: true,
       },
       lastResetById: {
-        type: DataTypes.BIGINT.UNSIGNED,
+        type: DataTypes.BIGINT,
         allowNull: true,
         field: 'last_reset_by_id',
       },

@@ -3,12 +3,12 @@ module.exports = (sequelize, DataTypes) => {
     'PurchasePayment',
     {
       id: {
-        type: DataTypes.BIGINT.UNSIGNED,
+        type: DataTypes.BIGINT,
         autoIncrement: true,
         primaryKey: true,
       },
       purchaseId: {
-        type: DataTypes.BIGINT.UNSIGNED,
+        type: DataTypes.BIGINT,
         allowNull: false,
         field: 'purchase_id',
       },
@@ -26,7 +26,7 @@ module.exports = (sequelize, DataTypes) => {
         defaultValue: '',
       },
       recordedById: {
-        type: DataTypes.BIGINT.UNSIGNED,
+        type: DataTypes.BIGINT,
         allowNull: false,
         field: 'recorded_by_id',
       },

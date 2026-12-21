@@ -22,7 +22,7 @@ module.exports = (sequelize, DataTypes) => {
     'Expense',
     {
       id: {
-        type: DataTypes.BIGINT.UNSIGNED,
+        type: DataTypes.BIGINT,
         autoIncrement: true,
         primaryKey: true,
       },
@@ -63,7 +63,7 @@ module.exports = (sequelize, DataTypes) => {
         defaultValue: '',
       },
       createdById: {
-        type: DataTypes.BIGINT.UNSIGNED,
+        type: DataTypes.BIGINT,
         allowNull: false,
         field: 'created_by_id',
       },
@@ -72,7 +72,7 @@ module.exports = (sequelize, DataTypes) => {
         allowNull: false,
       },
       updatedById: {
-        type: DataTypes.BIGINT.UNSIGNED,
+        type: DataTypes.BIGINT,
         allowNull: true,
         field: 'updated_by_id',
       },

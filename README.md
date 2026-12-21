@@ -24,7 +24,13 @@ This local MongoDB deployment is a **standalone** instance (not a replica set), 
 ## Prerequisites
 
 - Node.js 20+
-- MongoDB running locally, or a MongoDB Atlas connection string
+- PostgreSQL running locally, or a PostgreSQL connection string in `DATABASE_URL`
+
+On this computer, start the local PostgreSQL server before the API:
+
+```powershell
+powershell -File backend/scripts/start-local-postgres.ps1
+```
 
 ## Setup
 
@@ -41,7 +47,12 @@ Edit `backend/.env`:
 | Variable | Purpose |
 |----------|---------|
 | `PORT` | API port (default `5000`) |
-| `MONGODB_URI` | MongoDB connection string |
+| `DATABASE_URL` | PostgreSQL connection string. Used instead of the `PG*` values when set |
+| `PGHOST` | PostgreSQL host (default `127.0.0.1`) |
+| `PGPORT` | PostgreSQL port (default `5432`) |
+| `PGUSER` | PostgreSQL user |
+| `PGPASSWORD` | PostgreSQL password |
+| `PGDATABASE` | PostgreSQL database name |
 | `CLIENT_ORIGIN` | Frontend origin for CORS |
 | `JWT_SECRET` | Long random secret (**min 32 chars**) |
 | `JWT_EXPIRES_IN` | Token lifetime (default `8h`) |

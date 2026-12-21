@@ -539,7 +539,7 @@ const getSales = asyncHandler(async (req, res) => {
 
   if (req.query.search && String(req.query.search).trim()) {
     const term = escapeLike(String(req.query.search).trim());
-    where.saleNumber = { [Op.like]: `%${term}%` };
+    where.saleNumber = { [Op.iLike]: `%${term}%` };
   }
 
   if (req.query.from || req.query.to) {

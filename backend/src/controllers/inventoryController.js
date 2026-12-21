@@ -32,8 +32,8 @@ const getLatestMovementMap = async (productIds) => {
 
   const { sequelize } = getModels();
   const rows = await sequelize.query(
-    `SELECT m.product_id AS productId, m.type AS type,
-            m.quantityChange AS quantityChange, m.createdAt AS createdAt,
+    `SELECT m.product_id AS "productId", m.type AS type,
+            m."quantityChange" AS "quantityChange", m."createdAt" AS "createdAt",
             m.reason AS reason
        FROM inventory_movements m
        INNER JOIN (
@@ -79,7 +79,7 @@ const getInventory = asyncHandler(async (req, res) => {
   }
 
   if (req.query.search && String(req.query.search).trim()) {
-    const like = { [Op.like]: `%${escapeLike(String(req.query.search).trim())}%` };
+    const like = { [Op.iLike]: `%${escapeLike(String(req.query.search).trim())}%` };
     conditions.push({
       [Op.or]: [
         { nameEn: like },
@@ -95,11 +95,11 @@ const getInventory = asyncHandler(async (req, res) => {
   } else if (req.query.stockStatus === 'low') {
     conditions.push({ stockQuantity: { [Op.gt]: 0 } });
     conditions.push(
-      sequelize.literal('`Product`.`stockQuantity` <= `Product`.`minStockThreshold`')
+      sequelize.literal('"Product"."stockQuantity" <= "Product"."minStockThreshold"')
     );
   } else if (req.query.stockStatus === 'in_stock') {
     conditions.push(
-      sequelize.literal('`Product`.`stockQuantity` > `Product`.`minStockThreshold`')
+      sequelize.literal('"Product"."stockQuantity" > "Product"."minStockThreshold"')
     );
   }
 

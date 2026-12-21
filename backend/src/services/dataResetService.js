@@ -74,7 +74,7 @@ const tableNameOf = (model) => {
 };
 
 /**
- * Name of the connected MySQL database (falls back to MYSQL_DATABASE).
+ * Name of the connected PostgreSQL database (falls back to PGDATABASE).
  */
 const getDatabaseName = () => {
   try {
@@ -84,7 +84,7 @@ const getDatabaseName = () => {
   } catch {
     // Not connected yet — fall through to env.
   }
-  const fromEnv = process.env.MYSQL_DATABASE;
+  const fromEnv = process.env.PGDATABASE;
   return fromEnv && fromEnv.trim() ? fromEnv.trim() : null;
 };
 
@@ -162,7 +162,7 @@ const buildLocalSetupHints = ({ nodeEnv, dbName, enabled }) => {
       'Keep these production locks as-is for local work: ALLOW_PRODUCTION_DATA_RESET=false',
       dbName
         ? `Optional but recommended for safety: DATA_RESET_ALLOWED_DB_NAMES=${dbName}`
-        : 'Optional: DATA_RESET_ALLOWED_DB_NAMES=<your-mysql-database-name>',
+        : 'Optional: DATA_RESET_ALLOWED_DB_NAMES=<your-postgresql-database-name>',
       `Save the file, then in a terminal run: cd backend && ${startCommand}`,
       'Reload Settings in the browser. The Danger Zone button unlocks only after the server restarts with the new value.',
       `Current NODE_ENV reported by the API: ${nodeEnv}. Production resets stay refused unless a separate production authorization flag is set.`,
@@ -274,7 +274,7 @@ const createAndVerifyBackup = async ({ adminUser, dbName }) => {
   const restoreSteps = [
     '1. Stop the API server.',
     '2. Optionally empty the target business tables listed in manifest.json (delete child tables first, or run SET FOREIGN_KEY_CHECKS=0 while restoring).',
-    `3. For each *.json file in this folder, insert the rows into the matching MySQL table on database "${dbName}" (map "_id" back to the "id" column; restore parents before children: categories, suppliers, customers, products, sales, sale_items, sale_payments, purchases, purchase_items, purchase_payments, expenses, inventory_movements, counters).`,
+    `3. For each *.json file in this folder, insert the rows into the matching PostgreSQL table on database "${dbName}" (map "_id" back to the "id" column; restore parents before children: categories, suppliers, customers, products, sales, sale_items, sale_payments, purchases, purchase_items, purchase_payments, expenses, inventory_movements, counters).`,
     '4. Do not overwrite the users table unless you intentionally restored user backups separately (users are not included here).',
     '5. Restart the API and log in with a preserved admin account.',
     '6. Verify products, sales, purchases, inventory, and expenses as needed.',
@@ -325,24 +325,18 @@ const clearBusinessCollections = async ({ afterDelete } = {}) => {
   const deleted = [];
 
   await sequelize.transaction(async (transaction) => {
-    await sequelize.query('SET FOREIGN_KEY_CHECKS = 0', { transaction });
-    try {
-      for (const t of RESET_TARGETS) {
-        const deletedCount = await t.model.destroy({
-          where: {},
-          truncate: false,
-          transaction,
-        });
-        deleted.push({
-          key: t.key,
-          label: t.label,
-          collection: tableNameOf(t.model),
-          deletedCount: deletedCount || 0,
-        });
-      }
-    } finally {
-      // Always restore on this connection before it returns to the pool.
-      await sequelize.query('SET FOREIGN_KEY_CHECKS = 1', { transaction });
+    for (const t of RESET_TARGETS) {
+      const deletedCount = await t.model.destroy({
+        where: {},
+        truncate: false,
+        transaction,
+      });
+      deleted.push({
+        key: t.key,
+        label: t.label,
+        collection: tableNameOf(t.model),
+        deletedCount: deletedCount || 0,
+      });
     }
 
     if (afterDelete) {

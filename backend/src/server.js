@@ -3,6 +3,7 @@ const connectDB = require('./config/db');
 const createApp = require('./app');
 const { initModels } = require('./models');
 const { ensureSaleItemUnitCost } = require('./utils/profit');
+const { ensureInitialAdmin } = require('./services/initialAdmin');
 
 loadEnv();
 
@@ -12,10 +13,15 @@ const startServer = async () => {
     initModels(sequelize);
 
     // Create missing tables only. Avoid sync({ alter: true }) — it breaks
-    // MariaDB/MySQL foreign keys on restart (missing constraint errors).
+    // Avoid sync({ alter: true }) on restart.
     await sequelize.sync();
     await ensureSaleItemUnitCost(sequelize);
-    console.log('MySQL schema ready');
+    console.log('PostgreSQL schema ready');
+
+    const adminSeed = await ensureInitialAdmin();
+    if (adminSeed.created) {
+      console.log(`Initial administrator created: ${adminSeed.username}`);
+    }
 
     const app = createApp();
     const port = Number(process.env.PORT) || 5000;

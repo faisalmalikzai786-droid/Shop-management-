@@ -67,11 +67,11 @@ const buildAuditWhere = (query) => {
     const term = String(query.q).trim();
     if (term) {
       where[Op.or] = [
-        { description: { [Op.like]: `%${term}%` } },
-        { username: { [Op.like]: `%${term}%` } },
-        { userFullName: { [Op.like]: `%${term}%` } },
-        { recordId: { [Op.like]: `%${term}%` } },
-        { recordRef: { [Op.like]: `%${term}%` } },
+        { description: { [Op.iLike]: `%${term}%` } },
+        { username: { [Op.iLike]: `%${term}%` } },
+        { userFullName: { [Op.iLike]: `%${term}%` } },
+        { recordId: { [Op.iLike]: `%${term}%` } },
+        { recordRef: { [Op.iLike]: `%${term}%` } },
       ];
     }
   }

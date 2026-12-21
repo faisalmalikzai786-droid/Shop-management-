@@ -2,11 +2,11 @@ const { getSequelize } = require('../config/db');
 
 /**
  * GET /api/health
- * Confirms the API is running and reports MySQL connection state.
+ * Confirms the API is running and reports PostgreSQL connection state.
  */
 const getHealth = async (req, res) => {
   let isDbConnected = false;
-  let dbName = process.env.MYSQL_DATABASE || null;
+  let dbName = process.env.PGDATABASE || null;
 
   try {
     const sequelize = getSequelize();

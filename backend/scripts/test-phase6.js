@@ -73,8 +73,8 @@ const run = async () => {
     console.error('ADMIN_PASSWORD missing in backend/.env');
     process.exit(1);
   }
-  if (!process.env.MYSQL_DATABASE) {
-    console.error('MYSQL_DATABASE missing in backend/.env');
+  if (!process.env.PGDATABASE && !process.env.DATABASE_URL) {
+    console.error('PGDATABASE or DATABASE_URL missing in backend/.env');
     process.exit(1);
   }
 

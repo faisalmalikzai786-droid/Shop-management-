@@ -1,5 +1,5 @@
 /**
- * Reset All Data tests (MySQL / Sequelize).
+ * Reset All Data tests (PostgreSQL / Sequelize).
  *
  * SAFETY: Never runs a successful wipe against the live shop_management database.
  * Full wipe coverage uses an isolated DB: shop_management_reset_test
@@ -8,16 +8,12 @@
  *
  * HTTP denial cases may hit the running server (wrong password / non-admin / phrase)
  * without completing a destructive reset.
- *
- * Optional env for DB bootstrap fallback (local XAMPP only):
- *   MYSQL_ROOT_USER      (default: root)
- *   MYSQL_ROOT_PASSWORD  (default: empty)
  */
 const http = require('http');
 const fs = require('fs');
 const fsp = require('fs/promises');
 const path = require('path');
-const mysql = require('mysql2/promise');
+const { Client } = require('pg');
 
 require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 
@@ -27,10 +23,10 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const LIVE_DB = 'shop_management';
 const TEST_DB = 'shop_management_reset_test';
 
-const MYSQL_HOST = process.env.MYSQL_HOST || '127.0.0.1';
-const MYSQL_PORT = Number(process.env.MYSQL_PORT) || 3306;
-const MYSQL_USER = process.env.MYSQL_USER;
-const MYSQL_PASSWORD = process.env.MYSQL_PASSWORD ?? '';
+const PG_HOST = process.env.PGHOST || '127.0.0.1';
+const PG_PORT = Number(process.env.PGPORT) || 5432;
+const PG_USER = process.env.PGUSER;
+const PG_PASSWORD = process.env.PGPASSWORD ?? '';
 
 let passed = 0;
 let failed = 0;
@@ -229,106 +225,81 @@ const runHttpDenialTests = async () => {
 /**
  * Can the app user connect to the isolated test DB?
  */
+const pgClient = (database) =>
+  new Client({
+    host: PG_HOST,
+    port: PG_PORT,
+    user: PG_USER,
+    password: PG_PASSWORD,
+    database,
+  });
+
 const canAccessTestDb = async () => {
+  const conn = pgClient(TEST_DB);
   try {
-    const conn = await mysql.createConnection({
-      host: MYSQL_HOST,
-      port: MYSQL_PORT,
-      user: MYSQL_USER,
-      password: MYSQL_PASSWORD,
-      database: TEST_DB,
-    });
+    await conn.connect();
     await conn.end();
     return true;
   } catch {
+    try {
+      await conn.end();
+    } catch {
+      // Connection never opened.
+    }
     return false;
   }
 };
 
-const createDbStatement = `CREATE DATABASE IF NOT EXISTS \`${TEST_DB}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`;
-
 /**
- * Ensure shop_management_reset_test exists and is usable by MYSQL_USER.
- * 1) Try CREATE DATABASE as MYSQL_USER.
- * 2) If the DB is still not reachable, fall back to root (local XAMPP) to create + grant.
- * 3) If both fail, continue and assume the DB was created manually.
+ * Ensure shop_management_reset_test exists and is usable by PGUSER.
  */
 const ensureTestDatabase = async () => {
-  if (!MYSQL_USER) {
-    throw new Error('MYSQL_USER is required (backend/.env) to run isolated wipe tests.');
+  if (!PG_USER) {
+    throw new Error('PGUSER is required (backend/.env) to run isolated wipe tests.');
   }
 
+  const admin = pgClient('postgres');
   try {
-    const conn = await mysql.createConnection({
-      host: MYSQL_HOST,
-      port: MYSQL_PORT,
-      user: MYSQL_USER,
-      password: MYSQL_PASSWORD,
-    });
-    try {
-      await conn.query(createDbStatement);
-    } finally {
-      await conn.end();
+    await admin.connect();
+    const existing = await admin.query('SELECT 1 FROM pg_database WHERE datname = $1', [TEST_DB]);
+    if (!existing.rowCount) {
+      await admin.query(`CREATE DATABASE ${TEST_DB} OWNER ${PG_USER}`);
     }
   } catch (err) {
-    console.log(`  NOTE  ${MYSQL_USER} could not create ${TEST_DB}: ${err.message}`);
+    console.log(`  NOTE  ${PG_USER} could not create ${TEST_DB}: ${err.message}`);
+  } finally {
+    await admin.end().catch(() => {});
   }
 
   if (await canAccessTestDb()) {
-    console.log(`  NOTE  Test database ${TEST_DB} is ready (as ${MYSQL_USER})`);
+    console.log(`  NOTE  Test database ${TEST_DB} is ready (as ${PG_USER})`);
     return;
   }
 
-  // Fallback: root (typically empty password on local XAMPP) — create + grant only.
-  const rootUser = process.env.MYSQL_ROOT_USER || 'root';
-  const rootPassword = process.env.MYSQL_ROOT_PASSWORD ?? '';
-  try {
-    const root = await mysql.createConnection({
-      host: MYSQL_HOST,
-      port: MYSQL_PORT,
-      user: rootUser,
-      password: rootPassword,
-      multipleStatements: false,
-    });
-    try {
-      await root.query(createDbStatement);
-      const db = root.escapeId(TEST_DB);
-      for (const hostPart of ['localhost', '127.0.0.1', '%']) {
-        try {
-          await root.query(
-            `GRANT ALL PRIVILEGES ON ${db}.* TO ${root.escape(MYSQL_USER)}@${root.escape(hostPart)}`
-          );
-        } catch {
-          // Account for that host may not exist; ignore.
-        }
-      }
-      await root.query('FLUSH PRIVILEGES').catch(() => {});
-    } finally {
-      await root.end();
-    }
-    console.log(`  NOTE  Created/granted ${TEST_DB} via ${rootUser} fallback`);
-  } catch (err) {
-    console.log(
-      `  NOTE  Root fallback failed (${err.message}). Assuming ${TEST_DB} already exists and ${MYSQL_USER} has access. ` +
-        `If tests fail to connect, create it manually: CREATE DATABASE ${TEST_DB}; GRANT ALL ON ${TEST_DB}.* TO '${MYSQL_USER}'@'localhost';`
-    );
-  }
+  throw new Error(
+    `Could not open ${TEST_DB} as ${PG_USER}. Create it manually: CREATE DATABASE ${TEST_DB} OWNER ${PG_USER};`
+  );
 };
 
 const dropTestDatabase = async (sequelize) => {
-  // Prefer dropping the whole database; fall back to dropping all tables.
   try {
-    await sequelize.query(`DROP DATABASE IF EXISTS \`${TEST_DB}\``);
-    return;
+    await sequelize.close();
   } catch {
-    // shop_app may lack DROP DATABASE; drop tables instead.
+    // Already closed.
   }
+
+  const admin = pgClient('postgres');
   try {
-    await sequelize.query('SET FOREIGN_KEY_CHECKS = 0');
-    await sequelize.drop();
-    await sequelize.query('SET FOREIGN_KEY_CHECKS = 1');
+    await admin.connect();
+    await admin.query(
+      `SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = $1 AND pid <> pg_backend_pid()`,
+      [TEST_DB]
+    );
+    await admin.query(`DROP DATABASE IF EXISTS ${TEST_DB}`);
   } catch (err) {
     console.log(`  NOTE  Could not clean ${TEST_DB}: ${err.message}`);
+  } finally {
+    await admin.end().catch(() => {});
   }
 };
 
@@ -337,8 +308,8 @@ const runIsolatedWipeTests = async () => {
 
   await ensureTestDatabase();
 
-  const previousDatabase = process.env.MYSQL_DATABASE;
-  process.env.MYSQL_DATABASE = TEST_DB;
+  const previousDatabase = process.env.PGDATABASE;
+  process.env.PGDATABASE = TEST_DB;
 
   const connectDB = require('../src/config/db');
   const { initModels } = require('../src/models');
@@ -655,8 +626,8 @@ const runIsolatedWipeTests = async () => {
     await dropTestDatabase(sequelize);
     await sequelize.close().catch(() => {});
     activeSequelize = null;
-    if (previousDatabase === undefined) delete process.env.MYSQL_DATABASE;
-    else process.env.MYSQL_DATABASE = previousDatabase;
+    if (previousDatabase === undefined) delete process.env.PGDATABASE;
+    else process.env.PGDATABASE = previousDatabase;
   }
 };
 

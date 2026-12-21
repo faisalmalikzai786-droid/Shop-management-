@@ -12,7 +12,7 @@ const buildFilter = (query) => {
     where.isActive = query.isActive === 'true';
   }
   if (query.search && String(query.search).trim()) {
-    const like = { [Op.like]: `%${escapeLike(String(query.search).trim())}%` };
+    const like = { [Op.iLike]: `%${escapeLike(String(query.search).trim())}%` };
     where[Op.or] = [{ name: like }, { phone: like }, { contactPerson: like }];
   }
   return where;

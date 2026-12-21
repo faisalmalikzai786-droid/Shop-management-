@@ -20,12 +20,9 @@ const { computeCogs, profitFromRevenue } = require('../utils/profit');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** Day bucket format used for MySQL DATE_FORMAT. */
-const DAY_FORMAT = '%Y-%m-%d';
-
 /** SQL fragment: active product at or below its low-stock threshold (alias `Product`). */
 const LOW_STOCK_SQL = literal(
-  '`Product`.`stockQuantity` <= `Product`.`minStockThreshold`'
+  '"Product"."stockQuantity" <= "Product"."minStockThreshold"'
 );
 
 const parseCategory = (value) => {
@@ -166,14 +163,14 @@ const buildSaleFilter = (sequelize, { range, scope, paymentMethod }) => {
 
   if (range) {
     where.soldAt = { [Op.gte]: range.start, [Op.lt]: range.endExclusive };
-    clauses.push('s.soldAt >= :rangeStart AND s.soldAt < :rangeEnd');
+    clauses.push('s."soldAt" >= :rangeStart AND s."soldAt" < :rangeEnd');
     replacements.rangeStart = toSqlDateTime(sequelize, range.start);
     replacements.rangeEnd = toSqlDateTime(sequelize, range.endExclusive);
   }
 
   if (paymentMethod) {
     where.paymentMethod = paymentMethod;
-    clauses.push('s.paymentMethod = :paymentMethod');
+    clauses.push('s."paymentMethod" = :paymentMethod');
     replacements.paymentMethod = paymentMethod;
   }
 
@@ -184,14 +181,14 @@ const saleTotals = async (sequelize, filter) => {
   const [salesRow, unitsRow] = await Promise.all([
     queryOne(
       sequelize,
-      `SELECT COALESCE(SUM(s.total), 0) AS revenue, COUNT(*) AS saleCount
+      `SELECT COALESCE(SUM(s.total), 0) AS revenue, COUNT(*) AS "saleCount"
        FROM sales s
        WHERE ${filter.sql}`,
       filter.replacements
     ),
     queryOne(
       sequelize,
-      `SELECT COALESCE(SUM(si.quantity), 0) AS quantitySold
+      `SELECT COALESCE(SUM(si.quantity), 0) AS "quantitySold"
        FROM sale_items si
        INNER JOIN sales s ON s.id = si.sale_id
        WHERE ${filter.sql}`,
@@ -208,9 +205,9 @@ const saleTotals = async (sequelize, filter) => {
 const liveCustomerDebt = async (sequelize) => {
   const row = await queryOne(
     sequelize,
-    `SELECT COALESCE(SUM(outstandingBalance), 0) AS totalOutstanding, COUNT(*) AS saleCount
+    `SELECT COALESCE(SUM("outstandingBalance"), 0) AS "totalOutstanding", COUNT(*) AS "saleCount"
      FROM sales
-     WHERE paymentMethod = 'credit' AND status = 'completed' AND outstandingBalance > 0`
+     WHERE "paymentMethod" = 'credit' AND status = 'completed' AND "outstandingBalance" > 0`
   );
   return {
     totalOutstanding: roundMoney(num(row.totalOutstanding)),
@@ -228,7 +225,7 @@ const sumAs = (column, alias) => [
 ];
 const countAs = (alias) => [fn('COUNT', literal('*')), alias];
 const dayKeyAs = (column, alias = 'dateKey') => [
-  fn('DATE_FORMAT', col(column), DAY_FORMAT),
+  fn('to_char', fn('timezone', 'Asia/Kabul', col(column)), 'YYYY-MM-DD'),
   alias,
 ];
 
@@ -436,46 +433,46 @@ const getSalesReport = asyncHandler(async (req, res) => {
     saleTotals(sequelize, filter),
     queryRows(
       sequelize,
-      `SELECT DATE_FORMAT(s.soldAt, '${DAY_FORMAT}') AS dateKey,
+      `SELECT to_char(s."soldAt" AT TIME ZONE 'Asia/Kabul', 'YYYY-MM-DD') AS "dateKey",
               COALESCE(SUM(s.total), 0) AS revenue,
-              COUNT(*) AS saleCount
+              COUNT(*) AS "saleCount"
        FROM sales s
        WHERE ${filter.sql}
-       GROUP BY DATE_FORMAT(s.soldAt, '${DAY_FORMAT}')
-       ORDER BY dateKey ASC`,
+       GROUP BY to_char(s."soldAt" AT TIME ZONE 'Asia/Kabul', 'YYYY-MM-DD')
+       ORDER BY "dateKey" ASC`,
       filter.replacements
     ),
     queryRows(
       sequelize,
-      `SELECT s.paymentMethod AS paymentMethod,
+      `SELECT s."paymentMethod" AS "paymentMethod",
               COALESCE(SUM(s.total), 0) AS revenue,
-              COUNT(*) AS saleCount
+              COUNT(*) AS "saleCount"
        FROM sales s
        WHERE ${filter.sql}
-       GROUP BY s.paymentMethod
+       GROUP BY s."paymentMethod"
        ORDER BY revenue DESC`,
       filter.replacements
     ),
     queryRows(
       sequelize,
-      `SELECT si.product_id AS productId,
-              MAX(si.product_name_en) AS productName,
-              SUM(si.quantity) AS quantitySold,
-              ROUND(SUM(si.lineTotal), 2) AS revenue
+      `SELECT si.product_id AS "productId",
+              MAX(si.product_name_en) AS "productName",
+              SUM(si.quantity) AS "quantitySold",
+              ROUND(SUM(si."lineTotal"), 2) AS revenue
        FROM sale_items si
        INNER JOIN sales s ON s.id = si.sale_id
        WHERE ${filter.sql}
        GROUP BY si.product_id
-       ORDER BY quantitySold DESC, revenue DESC, si.product_id ASC
+       ORDER BY "quantitySold" DESC, revenue DESC, si.product_id ASC
        LIMIT 10`,
       filter.replacements
     ),
     queryRows(
       sequelize,
-      `SELECT p.category_id AS categoryId,
-              MAX(COALESCE(c.name, 'Uncategorized')) AS categoryName,
-              ROUND(SUM(si.lineTotal), 2) AS revenue,
-              SUM(si.quantity) AS quantitySold
+      `SELECT p.category_id AS "categoryId",
+              MAX(COALESCE(c.name, 'Uncategorized')) AS "categoryName",
+              ROUND(SUM(si."lineTotal"), 2) AS revenue,
+              SUM(si.quantity) AS "quantitySold"
        FROM sale_items si
        INNER JOIN sales s ON s.id = si.sale_id
        LEFT JOIN products p ON p.id = si.product_id
@@ -597,7 +594,7 @@ const getPurchasesReport = asyncHandler(async (req, res) => {
       ],
       where,
       group: [col('supplier_id')],
-      order: [[literal('receivedTotal'), 'DESC']],
+      order: [[literal('"receivedTotal"'), 'DESC']],
       raw: true,
     }),
     Purchase.findAll({
@@ -607,8 +604,8 @@ const getPurchasesReport = asyncHandler(async (req, res) => {
         countAs('purchaseCount'),
       ],
       where,
-      group: [literal('dateKey')],
-      order: [[literal('dateKey'), 'ASC']],
+      group: [literal('"dateKey"')],
+      order: [[literal('"dateKey"'), 'ASC']],
       raw: true,
     }),
     Purchase.findAll({
@@ -703,7 +700,7 @@ const getExpensesReport = asyncHandler(async (req, res) => {
         ],
         where,
         group: ['category'],
-        order: [[literal('expenseTotal'), 'DESC']],
+        order: [[literal('"expenseTotal"'), 'DESC']],
         raw: true,
       }),
       Expense.findAll({
@@ -713,8 +710,8 @@ const getExpensesReport = asyncHandler(async (req, res) => {
           countAs('expenseCount'),
         ],
         where,
-        group: [literal('dateKey')],
-        order: [[literal('dateKey'), 'ASC']],
+        group: [literal('"dateKey"')],
+        order: [[literal('"dateKey"'), 'ASC']],
         raw: true,
       }),
       Expense.findAll({
@@ -725,7 +722,7 @@ const getExpensesReport = asyncHandler(async (req, res) => {
         ],
         where,
         group: ['paymentMethod'],
-        order: [[literal('expenseTotal'), 'DESC']],
+        order: [[literal('"expenseTotal"'), 'DESC']],
         raw: true,
       }),
       Expense.findAll({
@@ -849,8 +846,8 @@ const getInventoryReport = asyncHandler(async (req, res) => {
     const term = likeTerm(req.query.search);
     productConditions.push({
       [Op.or]: [
-        { nameEn: { [Op.like]: term } },
-        { barcode: { [Op.like]: term } },
+        { nameEn: { [Op.iLike]: term } },
+        { barcode: { [Op.iLike]: term } },
       ],
     });
   }
@@ -890,7 +887,7 @@ const getInventoryReport = asyncHandler(async (req, res) => {
         [
           fn(
             'COALESCE',
-            fn('SUM', literal('`stockQuantity` * `purchasePrice`')),
+            fn('SUM', literal('"stockQuantity" * "purchasePrice"')),
             0
           ),
           'estimatedValue',
@@ -1010,8 +1007,8 @@ const getSupplierPayablesReport = asyncHandler(async (req, res) => {
   if (req.query.search && String(req.query.search).trim()) {
     const term = likeTerm(req.query.search);
     where[Op.or] = [
-      { purchaseNumber: { [Op.like]: term } },
-      { supplierName: { [Op.like]: term } },
+      { purchaseNumber: { [Op.iLike]: term } },
+      { supplierName: { [Op.iLike]: term } },
     ];
   }
 
@@ -1037,7 +1034,7 @@ const getSupplierPayablesReport = asyncHandler(async (req, res) => {
       ],
       where,
       group: [col('supplier_id')],
-      order: [[literal('outstandingSum'), 'DESC']],
+      order: [[literal('"outstandingSum"'), 'DESC']],
       raw: true,
     }),
     Purchase.findAll({
@@ -1119,9 +1116,9 @@ const getCustomerDebtReport = asyncHandler(async (req, res) => {
   if (req.query.search && String(req.query.search).trim()) {
     const term = likeTerm(req.query.search);
     where[Op.or] = [
-      { saleNumber: { [Op.like]: term } },
-      { customerName: { [Op.like]: term } },
-      { customerPhone: { [Op.like]: term } },
+      { saleNumber: { [Op.iLike]: term } },
+      { customerName: { [Op.iLike]: term } },
+      { customerPhone: { [Op.iLike]: term } },
     ];
   }
 

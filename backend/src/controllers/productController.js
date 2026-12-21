@@ -199,12 +199,12 @@ const buildProductWhere = (query) => {
 
   if (query.lowStock === 'true') {
     conditions.push(
-      sequelize.literal('`Product`.`stockQuantity` <= `Product`.`minStockThreshold`')
+      sequelize.literal('"Product"."stockQuantity" <= "Product"."minStockThreshold"')
     );
   }
 
   if (query.search && String(query.search).trim()) {
-    const like = { [Op.like]: `%${escapeLike(String(query.search).trim())}%` };
+    const like = { [Op.iLike]: `%${escapeLike(String(query.search).trim())}%` };
     conditions.push({
       [Op.or]: [
         { nameEn: like },

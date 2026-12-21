@@ -181,7 +181,7 @@ const getPurchases = asyncHandler(async (req, res) => {
   }
   if (req.query.search && String(req.query.search).trim()) {
     const term = escapeLike(String(req.query.search).trim());
-    where.purchaseNumber = { [Op.like]: `%${term}%` };
+    where.purchaseNumber = { [Op.iLike]: `%${term}%` };
   }
   if (req.query.from || req.query.to) {
     const purchaseDate = {};

@@ -25,7 +25,7 @@ const searchPosProducts = asyncHandler(async (req, res) => {
   if (req.query.barcode && String(req.query.barcode).trim()) {
     where.barcode = String(req.query.barcode).trim();
   } else if (req.query.search && String(req.query.search).trim()) {
-    const like = { [Op.like]: `%${escapeLike(String(req.query.search).trim())}%` };
+    const like = { [Op.iLike]: `%${escapeLike(String(req.query.search).trim())}%` };
     where[Op.or] = [
       { nameEn: like },
       { nameFa: like },

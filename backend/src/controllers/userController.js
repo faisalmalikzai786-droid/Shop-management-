@@ -202,7 +202,7 @@ const getUsers = asyncHandler(async (req, res) => {
   }
 
   if (req.query.search && String(req.query.search).trim()) {
-    const like = { [Op.like]: `%${escapeLike(String(req.query.search).trim())}%` };
+    const like = { [Op.iLike]: `%${escapeLike(String(req.query.search).trim())}%` };
     where[Op.or] = [{ fullName: like }, { username: like }];
   }
 

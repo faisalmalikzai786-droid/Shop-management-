@@ -16,7 +16,7 @@ module.exports = (sequelize, DataTypes) => {
     'Purchase',
     {
       id: {
-        type: DataTypes.BIGINT.UNSIGNED,
+        type: DataTypes.BIGINT,
         autoIncrement: true,
         primaryKey: true,
       },
@@ -32,7 +32,7 @@ module.exports = (sequelize, DataTypes) => {
         },
       },
       supplierId: {
-        type: DataTypes.BIGINT.UNSIGNED,
+        type: DataTypes.BIGINT,
         allowNull: false,
         field: 'supplier_id',
       },
@@ -70,7 +70,7 @@ module.exports = (sequelize, DataTypes) => {
         defaultValue: '',
       },
       createdById: {
-        type: DataTypes.BIGINT.UNSIGNED,
+        type: DataTypes.BIGINT,
         allowNull: false,
         field: 'created_by_id',
       },
@@ -83,7 +83,7 @@ module.exports = (sequelize, DataTypes) => {
         allowNull: true,
       },
       receivedById: {
-        type: DataTypes.BIGINT.UNSIGNED,
+        type: DataTypes.BIGINT,
         allowNull: true,
         field: 'received_by_id',
       },

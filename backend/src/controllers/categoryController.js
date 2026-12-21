@@ -15,7 +15,7 @@ const buildCategoryFilter = (query) => {
 
   if (query.search && String(query.search).trim()) {
     const term = escapeLike(String(query.search).trim());
-    where.name = { [Op.like]: `%${term}%` };
+    where.name = { [Op.iLike]: `%${term}%` };
   }
 
   return where;

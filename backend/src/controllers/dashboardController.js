@@ -14,12 +14,9 @@ const {
 } = require('../utils/businessDate');
 const { computeCogs, profitFromRevenue } = require('../utils/profit');
 
-/** Day bucket format used for MySQL DATE_FORMAT. */
-const DAY_FORMAT = '%Y-%m-%d';
-
 /** SQL fragment: product at or below its low-stock threshold (alias `Product`). */
 const LOW_STOCK_SQL = literal(
-  '`Product`.`stockQuantity` <= `Product`.`minStockThreshold`'
+  '"Product"."stockQuantity" <= "Product"."minStockThreshold"'
 );
 
 const parseRangeDays = (range) => {
@@ -93,7 +90,7 @@ const buildSaleFilter = (sequelize, { start, endExclusive, scope }) => {
 
   if (start && endExclusive) {
     where.soldAt = { [Op.gte]: start, [Op.lt]: endExclusive };
-    clauses.push('s.soldAt >= :rangeStart AND s.soldAt < :rangeEnd');
+    clauses.push('s."soldAt" >= :rangeStart AND s."soldAt" < :rangeEnd');
     replacements.rangeStart = toSqlDateTime(sequelize, start);
     replacements.rangeEnd = toSqlDateTime(sequelize, endExclusive);
   }
@@ -427,13 +424,13 @@ const getSalesTrend = asyncHandler(async (req, res) => {
 
   const rows = await queryRows(
     sequelize,
-    `SELECT DATE_FORMAT(s.soldAt, '${DAY_FORMAT}') AS dateKey,
+    `SELECT to_char(s."soldAt" AT TIME ZONE 'Asia/Kabul', 'YYYY-MM-DD') AS "dateKey",
             COALESCE(SUM(s.total), 0) AS revenue,
-            COUNT(*) AS saleCount
+            COUNT(*) AS "saleCount"
      FROM sales s
      WHERE ${filter.sql}
-     GROUP BY DATE_FORMAT(s.soldAt, '${DAY_FORMAT}')
-     ORDER BY dateKey ASC`,
+     GROUP BY to_char(s."soldAt" AT TIME ZONE 'Asia/Kabul', 'YYYY-MM-DD')
+     ORDER BY "dateKey" ASC`,
     filter.replacements
   );
 
@@ -472,15 +469,15 @@ const getTopProducts = asyncHandler(async (req, res) => {
 
   const rows = await queryRows(
     sequelize,
-    `SELECT si.product_id AS productId,
-            MAX(si.product_name_en) AS productName,
-            SUM(si.quantity) AS quantitySold,
-            ROUND(SUM(si.lineTotal), 2) AS revenue
+    `SELECT si.product_id AS "productId",
+            MAX(si.product_name_en) AS "productName",
+            SUM(si.quantity) AS "quantitySold",
+            ROUND(SUM(si."lineTotal"), 2) AS revenue
      FROM sale_items si
      INNER JOIN sales s ON s.id = si.sale_id
      WHERE ${filter.sql}
      GROUP BY si.product_id
-     ORDER BY quantitySold DESC, revenue DESC, si.product_id ASC
+     ORDER BY "quantitySold" DESC, revenue DESC, si.product_id ASC
      LIMIT 5`,
     filter.replacements
   );
@@ -522,10 +519,10 @@ const getSalesByCategory = asyncHandler(async (req, res) => {
 
   const rawRows = await queryRows(
     sequelize,
-    `SELECT p.category_id AS categoryId,
-            MAX(COALESCE(c.name, 'Uncategorized')) AS categoryName,
-            ROUND(SUM(si.lineTotal), 2) AS revenue,
-            SUM(si.quantity) AS quantitySold
+    `SELECT p.category_id AS "categoryId",
+            MAX(COALESCE(c.name, 'Uncategorized')) AS "categoryName",
+            ROUND(SUM(si."lineTotal"), 2) AS revenue,
+            SUM(si.quantity) AS "quantitySold"
      FROM sale_items si
      INNER JOIN sales s ON s.id = si.sale_id
      LEFT JOIN products p ON p.id = si.product_id
